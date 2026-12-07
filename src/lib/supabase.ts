@@ -8,6 +8,10 @@ function cleanEnvValue(raw: unknown): string {
     .trim();
 }
 
+function cleanSupabaseUrl(raw: unknown): string {
+  return cleanEnvValue(raw).replace(/\/+$/, '');
+}
+
 function isValidSupabaseConfig(url: string, anonKey: string): boolean {
   return Boolean(
     url &&
@@ -17,8 +21,11 @@ function isValidSupabaseConfig(url: string, anonKey: string): boolean {
   );
 }
 
-const initialUrl = cleanEnvValue(import.meta.env.VITE_SUPABASE_URL);
+const initialUrl = cleanSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
 const initialAnonKey = cleanEnvValue(import.meta.env.VITE_SUPABASE_ANON_KEY);
+
+let activeUrl = initialUrl;
+let activeAnonKey = initialAnonKey;
 
 export let isSupabaseConfigured = isValidSupabaseConfig(
   initialUrl,
@@ -35,6 +42,10 @@ export let supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
+export function getSupabaseConfig(): {url: string; anonKey: string} {
+  return {url: activeUrl, anonKey: activeAnonKey};
+}
+
 let initPromise: Promise<boolean> | null = null;
 
 export async function ensureSupabaseInitialized(): Promise<boolean> {
@@ -49,18 +60,24 @@ export async function ensureSupabaseInitialized(): Promise<boolean> {
   initPromise = (async () => {
     try {
       const response = await fetch('/api/supabase-config', {cache: 'no-store'});
-      if (!response.ok) return false;
+      if (!response.ok) {
+        initPromise = null;
+        return false;
+      }
       const data = (await response.json()) as {
         url?: string;
         anonKey?: string;
       };
-      const url = cleanEnvValue(data.url);
+      const url = cleanSupabaseUrl(data.url);
       const anonKey = cleanEnvValue(data.anonKey);
 
       if (!isValidSupabaseConfig(url, anonKey)) {
+        initPromise = null;
         return false;
       }
 
+      activeUrl = url;
+      activeAnonKey = anonKey;
       supabase = createClient(url, anonKey, {
         auth: {
           persistSession: true,
@@ -71,6 +88,7 @@ export async function ensureSupabaseInitialized(): Promise<boolean> {
       isSupabaseConfigured = true;
       return true;
     } catch {
+      initPromise = null;
       return false;
     }
   })();
