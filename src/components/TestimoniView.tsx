@@ -1,9 +1,39 @@
-import {ExternalLink, Send} from 'lucide-react';
-import {useState} from 'react';
+import {Send, Star} from 'lucide-react';
+import {useMemo, useState} from 'react';
 import {STORE_INFO} from '../data/catalog';
+import {
+  CUSTOMER_TESTIMONIALS,
+  type CustomerTestimonial,
+} from '../data/testimonials';
+
+type FilterKey = 'semua' | CustomerTestimonial['appKey'];
+
+const FILTER_OPTIONS: {id: FilterKey; label: string}[] = [
+  {id: 'semua', label: 'semua'},
+  {id: 'netflix', label: 'netflix'},
+  {id: 'loklok', label: 'loklok'},
+  {id: 'iqiyi', label: 'iqiyi'},
+  {id: 'viu', label: 'viu'},
+  {id: 'we tv', label: 'we tv'},
+  {id: 'bstation', label: 'bstation'},
+  {id: 'capcut pro', label: 'capcut pro'},
+];
 
 export function TestimoniView() {
-  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<FilterKey>('semua');
+
+  const filteredTestimonials = useMemo(() => {
+    if (activeFilter === 'semua') return CUSTOMER_TESTIMONIALS;
+    return CUSTOMER_TESTIMONIALS.filter((item) => item.appKey === activeFilter);
+  }, [activeFilter]);
+
+  const averageRating = useMemo(() => {
+    const total = CUSTOMER_TESTIMONIALS.reduce(
+      (sum, item) => sum + item.rating,
+      0,
+    );
+    return (total / CUSTOMER_TESTIMONIALS.length).toFixed(1);
+  }, []);
 
   return (
     <section className="space-y-4">
@@ -12,7 +42,7 @@ export function TestimoniView() {
           testimoni customer
         </h1>
         <p className="text-xs text-[#755C5A] leading-relaxed">
-          semua bukti transaksi dan review jujur dikumpulin di channel telegram khusus testimoni c!benya.
+          review pembeli aplikasi premium di c!benya. arsip bukti transaksi lengkap juga bisa dilihat di channel telegram resmi.
         </p>
       </div>
 
@@ -22,8 +52,8 @@ export function TestimoniView() {
           <p className="text-sm font-semibold text-[#432F2E] truncate">
             channel telegram {STORE_INFO.telegramHandle}
           </p>
-          <p className="text-[11px] text-[#755C5A]">
-            kalau preview di bawah lambat dimuat, buka langsung aja ya
+          <p className="text-[11px] text-[#755C5A] leading-snug">
+            bukti proof app premium & arsip testi di telegram
           </p>
         </div>
 
@@ -38,48 +68,87 @@ export function TestimoniView() {
         </a>
       </div>
 
-      {/* Embedded Telegram Channel Preview */}
-      <div className="bg-[#FFF9E3] rounded-2xl border border-[#432F2E]/12 overflow-hidden shadow-xs">
-        <div className="px-4 py-2.5 bg-[#FFFDF5] border-b border-[#432F2E]/10 flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium text-[#755C5A]">
-            t.me/cibenya
+      {/* Rating & Count Summary */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#755C5A]">
+        <div className="flex items-center gap-1.5 text-[#432F2E] font-semibold">
+          <Star className="w-3.5 h-3.5 fill-[#E5A93B] text-[#E5A93B]" />
+          <span className="tabular-nums">{averageRating} / 5</span>
+          <span className="text-[#755C5A] font-normal">·</span>
+          <span className="font-normal text-[#755C5A] tabular-nums">
+            {CUSTOMER_TESTIMONIALS.length} testimoni
           </span>
-          <a
-            href={STORE_INFO.telegramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] font-medium text-[#432F2E] inline-flex items-center gap-1 hover:underline"
-          >
-            <span>lihat di app</span>
-            <ExternalLink className="w-3 h-3" />
-          </a>
         </div>
+        <span className="text-[11px] text-[#755C5A]">
+          pembeli terverifikasi via wa & telegram
+        </span>
+      </div>
 
-        <div className="relative w-full h-[460px] bg-[#FFFDF5]">
-          {!iframeLoaded && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center space-y-3">
-              <p className="text-xs text-[#755C5A]">
-                memuat channel testimoni telegram...
+      {/* App Filter Controls */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        {FILTER_OPTIONS.map((opt) => {
+          const active = activeFilter === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setActiveFilter(opt.id)}
+              className={`min-h-[36px] px-3 py-1.5 rounded-xl text-[11px] font-medium whitespace-nowrap shrink-0 border transition-colors ${
+                active
+                  ? 'bg-[#432F2E] text-[#FEEFB6] border-[#432F2E]'
+                  : 'bg-[#FFFAE6] text-[#432F2E] border-[#432F2E]/12 hover:bg-[#DCEAF2]/70'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Testimonials Grid (min 10 cards) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        {filteredTestimonials.map((item) => (
+          <article
+            key={item.id}
+            className="bg-[#FFFAE6] rounded-2xl p-4 border border-[#432F2E]/12 shadow-xs flex flex-col justify-between gap-3"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-[#432F2E] truncate">
+                  {item.buyerName}
+                </h2>
+                <div
+                  className="flex items-center gap-0.5 shrink-0"
+                  aria-label={`rating ${item.rating} dari 5`}
+                >
+                  {Array.from({length: 5}).map((_, idx) => (
+                    <Star
+                      key={idx}
+                      className={`w-3.5 h-3.5 ${
+                        idx < item.rating
+                          ? 'fill-[#E5A93B] text-[#E5A93B]'
+                          : 'text-[#432F2E]/20'
+                      }`}
+                    />
+                  ))}
+                  <span className="ml-1 text-[11px] font-semibold text-[#432F2E] tabular-nums">
+                    {item.rating}/5
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-[#432F2E]/90 leading-relaxed">
+                “{item.comment}”
               </p>
-              <a
-                href={STORE_INFO.telegramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[40px] px-4 py-2 rounded-xl bg-[#C3DAE8] text-[#432F2E] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#b4cfe0] transition-colors"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>buka {STORE_INFO.telegramHandle} langsung</span>
-              </a>
             </div>
-          )}
-          <iframe
-            src={STORE_INFO.telegramEmbedUrl}
-            title="testimoni telegram cibenya"
-            className="w-full h-full border-0 relative z-10"
-            loading="lazy"
-            onLoad={() => setIframeLoaded(true)}
-          />
-        </div>
+
+            <div className="pt-2.5 border-t border-[#432F2E]/10 text-[11px] text-[#755C5A]">
+              <span>pembelian: </span>
+              <span className="font-medium text-[#432F2E]">
+                {item.productBought}
+              </span>
+            </div>
+          </article>
+        ))}
       </div>
     </section>
   );
