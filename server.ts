@@ -17,25 +17,48 @@ function cleanEnvValue(raw: string | undefined): string {
     .trim();
 }
 
+function findPublicSupabaseEnv(suffixes: string[]): string {
+  for (const key of suffixes) {
+    const val = cleanEnvValue(process.env[key]);
+    if (val) return val;
+  }
+  for (const [envKey, envVal] of Object.entries(process.env)) {
+    const upper = envKey.toUpperCase();
+    if (
+      upper.includes('SERVICE_ROLE') ||
+      upper.includes('SECRET') ||
+      upper.includes('PASSWORD') ||
+      upper.includes('POSTGRES')
+    ) {
+      continue;
+    }
+    if (suffixes.some((s) => upper.endsWith(s))) {
+      const val = cleanEnvValue(envVal);
+      if (val) return val;
+    }
+  }
+  return '';
+}
+
 async function startServer() {
   const app = express();
   const PORT = Number(process.env.PORT) || 3000;
   const isProd = process.env.NODE_ENV === 'production';
 
   app.get('/api/supabase-config', (_req, res) => {
-    const url = cleanEnvValue(
-      process.env.VITE_SUPABASE_URL ||
-        process.env.SUPABASE_URL ||
-        process.env.NEXT_PUBLIC_SUPABASE_URL,
-    ).replace(/\/+$/, '');
-    const anonKey = cleanEnvValue(
-      process.env.VITE_SUPABASE_ANON_KEY ||
-        process.env.SUPABASE_ANON_KEY ||
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-        process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
-        process.env.SUPABASE_PUBLISHABLE_KEY ||
-        process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-    );
+    const url = findPublicSupabaseEnv([
+      'VITE_SUPABASE_URL',
+      'NEXT_PUBLIC_SUPABASE_URL',
+      'SUPABASE_URL',
+    ]).replace(/\/+$/, '');
+    const anonKey = findPublicSupabaseEnv([
+      'VITE_SUPABASE_ANON_KEY',
+      'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+      'SUPABASE_ANON_KEY',
+      'VITE_SUPABASE_PUBLISHABLE_KEY',
+      'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY',
+      'SUPABASE_PUBLISHABLE_KEY',
+    ]);
 
     res.setHeader('Cache-Control', 'no-store');
     res.json({url, anonKey});

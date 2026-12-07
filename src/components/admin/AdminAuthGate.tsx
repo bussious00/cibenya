@@ -1,7 +1,11 @@
 import {KeyRound, Loader2, Lock, LogOut, ShieldCheck} from 'lucide-react';
 import {useState, type FormEvent} from 'react';
 import {STORE_INFO} from '../../data/catalog';
-import {isSupabaseConfigured, supabase} from '../../lib/supabase';
+import {
+  getSupabaseDiagnostics,
+  isSupabaseConfigured,
+  supabase,
+} from '../../lib/supabase';
 import {
   getAdminGateStatus,
   setupAdminPin,
@@ -47,6 +51,7 @@ export function AdminAuthGate({
   }
 
   if (!isSupabaseConfigured || !supabase) {
+    const diag = getSupabaseDiagnostics();
     return (
       <div className="min-h-dvh bg-[#FEEFB6] text-[#432F2E] flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-[#FFF9E3] rounded-3xl p-6 border border-[#432F2E]/12 shadow-sm space-y-4">
@@ -80,6 +85,10 @@ export function AdminAuthGate({
             <p>1. jalankan file skema sql di supabase sql editor</p>
             <p>2. buat 1 akun admin (email & password) di supabase authentication</p>
             <p>3. isi vite_supabase_url dan vite_supabase_anon_key di secrets</p>
+            <p className="pt-1 border-t border-[#432F2E]/10 text-[#755C5A]">
+              status: url {diag.hasUrl ? 'ok' : 'kosong'} · key{' '}
+              {diag.hasKey ? 'ok' : 'kosong'} · {diag.apiStatus}
+            </p>
           </div>
 
           <button
