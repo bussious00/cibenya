@@ -1,0 +1,6 @@
+{
+  "name": "c!benya by benya",
+  "description": "toko aplikasi premium c!benya by benya — pilih paket favoritmu dan pesan langsung lewat whatsapp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
