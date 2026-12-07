@@ -35,6 +35,17 @@ export function AdminAuthGate({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  if (isCheckingGate) {
+    return (
+      <div className="min-h-dvh bg-[#FEEFB6] text-[#432F2E] flex items-center justify-center p-4">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#755C5A]">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>memeriksa akses admin...</span>
+        </div>
+      </div>
+    );
+  }
+
   if (!isSupabaseConfigured || !supabase) {
     return (
       <div className="min-h-dvh bg-[#FEEFB6] text-[#432F2E] flex items-center justify-center p-4">
@@ -168,17 +179,6 @@ export function AdminAuthGate({
       setLoading(false);
     }
   };
-
-  if (isCheckingGate) {
-    return (
-      <div className="min-h-dvh bg-[#FEEFB6] text-[#432F2E] flex items-center justify-center p-4">
-        <div className="flex items-center gap-2 text-xs font-medium text-[#755C5A]">
-          <Loader2 className="w-4 h-4 animate-spin" />
-          <span>memeriksa akses admin...</span>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-dvh bg-[#FEEFB6] text-[#432F2E] flex items-center justify-center p-4">

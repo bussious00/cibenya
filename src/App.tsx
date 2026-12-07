@@ -11,6 +11,7 @@ import {TestimoniView} from './components/TestimoniView';
 import {TutorialView} from './components/TutorialView';
 import {AdminDashboard} from './components/admin/AdminDashboard';
 import {useCart} from './hooks/useCart';
+import {ensureSupabaseInitialized} from './lib/supabase';
 import {fetchActiveCatalog} from './services/storeService';
 import type {PriceVariant, Product, ProductTier, TabId} from './types/store';
 
@@ -44,6 +45,7 @@ export default function App() {
     setCatalogLoading(true);
     setCatalogError(null);
     try {
+      await ensureSupabaseInitialized();
       const result = await fetchActiveCatalog();
       setProducts(result.products);
     } catch (err) {

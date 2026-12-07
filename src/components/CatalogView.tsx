@@ -65,12 +65,12 @@ export function CatalogView({
                 key={product.id}
                 type="button"
                 onClick={() => onSelectProduct(product)}
-                className="group text-left bg-[#DCEAF2] hover:bg-[#C3DAE8] active:scale-[0.98] transition-all duration-150 rounded-2xl p-3.5 sm:p-4 border border-[#432F2E]/10 shadow-xs flex flex-col justify-between min-h-[154px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#432F2E]"
+                className="group text-left bg-[#FFFAE6] hover:bg-[#DCEAF2]/75 active:scale-[0.98] transition-all duration-150 rounded-2xl p-3.5 sm:p-4 border border-[#432F2E]/12 shadow-xs flex flex-col justify-between min-h-[154px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#432F2E]"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <AppBadgeIcon product={product} />
-                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#FFF9E3] text-[#432F2E] border border-[#432F2E]/10 group-hover:bg-[#432F2E] group-hover:text-[#FEEFB6] transition-colors duration-150 shrink-0">
+                    <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#DCEAF2] text-[#432F2E] border border-[#432F2E]/10 group-hover:bg-[#432F2E] group-hover:text-[#FEEFB6] transition-colors duration-150 shrink-0">
                       <Plus className="w-4 h-4" strokeWidth={2.2} />
                     </span>
                   </div>

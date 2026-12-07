@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import {useCallback, useEffect, useState, type FormEvent} from 'react';
 import {STORE_INFO} from '../../data/catalog';
-import {supabase} from '../../lib/supabase';
+import {ensureSupabaseInitialized, supabase} from '../../lib/supabase';
 import {
   fetchAdminCatalog,
   fetchAdminOrders,
@@ -62,11 +62,12 @@ export function AdminDashboard({onBackToStore}: AdminDashboardProps) {
   const [pinMessage, setPinMessage] = useState<string | null>(null);
 
   const refreshGate = useCallback(async () => {
-    if (!supabase) {
+    setIsCheckingGate(true);
+    const ready = await ensureSupabaseInitialized();
+    if (!ready || !supabase) {
       setIsCheckingGate(false);
       return;
     }
-    setIsCheckingGate(true);
     try {
       const {
         data: {session},
@@ -90,22 +91,32 @@ export function AdminDashboard({onBackToStore}: AdminDashboardProps) {
   }, []);
 
   useEffect(() => {
-    refreshGate();
+    let active = true;
+    let unsubscribe: (() => void) | undefined;
 
-    if (!supabase) return;
-    const {
-      data: {subscription},
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) {
-        setSessionEmail(null);
-        setGateStatus(null);
-        setPinVerified(false);
-      } else {
-        refreshGate();
-      }
+    ensureSupabaseInitialized().then((ready) => {
+      if (!active) return;
+      refreshGate();
+
+      if (!ready || !supabase) return;
+      const {
+        data: {subscription},
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!session) {
+          setSessionEmail(null);
+          setGateStatus(null);
+          setPinVerified(false);
+        } else {
+          refreshGate();
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, [refreshGate]);
 
   const loadDashboardData = useCallback(async () => {
